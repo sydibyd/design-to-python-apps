@@ -10,3 +10,5 @@ reports/
 *.pdf
 # Generated images
 math-painting/images/
+# Webcam photos
+webcam-photo-sharer/captures/
