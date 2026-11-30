@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Flatmates Bill</h1>
+<div class="description">
+  <p>Sharing a flat? This site splits a bill, such as electricity, gas or internet, between two flatmates according to how many days each of you stayed in the house during the billing period.</p>
+  <p>Enter the bill amount, the period, and each flatmate's name and days in the house. You'll see how much each person pays and can download the result as a PDF report.</p>
+  <p class="formula">pays = bill amount × (days in house ÷ total days of both flatmates)</p>
+</div>
+<a class="btn primary" href="{{ url_for('bill_form') }}">Split a bill</a>
+{% endblock %}

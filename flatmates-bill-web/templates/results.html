@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Results · Flatmates Bill{% endblock %}
+{% block content %}
+<h1>Results</h1>
+<section class="statement">
+  <div class="st-head">
+    <div class="eyebrow">Shared bill report</div>
+    <p class="st-title">{{ bill.period }}</p>
+  </div>
+  <div class="totals">
+    <div><span class="eyebrow">Bill amount</span><strong>{{ "%.2f"|format(bill.amount) }}</strong></div>
+    <div><span class="eyebrow">Total days</span><strong>{{ total_days }}</strong></div>
+    <div><span class="eyebrow">Cost per day</span><strong>{{ "%.2f"|format(bill.amount / total_days) }}</strong></div>
+  </div>
+  <table>
+    <thead><tr><th>Flatmate</th><th class="n">Days</th><th class="n">Share</th><th class="n">Pays</th></tr></thead>
+    <tbody>
+    {% for mate, pays in rows %}
+      <tr>
+        <td class="name"><i class="bar-{{ loop.index }}"></i>{{ mate.name }}</td>
+        <td class="n">{{ mate.days_in_house }}</td>
+        <td class="n">{{ "%.1f"|format(mate.days_in_house / total_days * 100) }}%</td>
+        <td class="n">{{ "%.2f"|format(pays) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="n">{{ total_days }}</td><td class="n">100%</td><td class="n">{{ "%.2f"|format(bill.amount) }}</td></tr></tfoot>
+  </table>
+</section>
+<div class="actions">
+  <a class="btn primary" href="{{ pdf_url }}">Download PDF report</a>
+  <a class="btn ghost" href="{{ url_for('bill_form') }}">Split another bill</a>
+</div>
+{% endblock %}

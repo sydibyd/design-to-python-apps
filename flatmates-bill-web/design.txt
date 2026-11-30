@@ -1,0 +1,19 @@
+Title: Flatmates Bill (web)
+Description: A web version of Flatmates Bill. The user fills in a form with the bill
+amount and period and each flatmate's name and days in the house, and gets a page
+with how much each flatmate has to pay and a link to download the PDF report.
+Reuses Bill, Flatmate and PdfReport from flatmates-bill.
+Sketches: sketches/home-page.png, sketches/bill-form-page.png, sketches/results-page.png
+Objects: HomePage:
+            get()
+            Page title, website description, link to the Bill Form Page
+         BillFormPage:
+            get()
+            Page title, page description, form:
+               bill amount, bill period,
+               first flatmate name and days in the house,
+               second flatmate name and days in the house,
+               Calculate button
+         ResultsPage:
+            post()
+            Results (how much each flatmate pays), link to download the PDF

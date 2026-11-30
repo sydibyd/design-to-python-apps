@@ -12,3 +12,5 @@ reports/
 math-painting/images/
 # Webcam photos
 webcam-photo-sharer/captures/
+# Generated PDF reports (web)
+flatmates-bill-web/reports/
