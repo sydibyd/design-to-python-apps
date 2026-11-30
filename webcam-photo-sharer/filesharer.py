@@ -5,8 +5,32 @@ from pathlib import Path
 
 import requests
 
+try:
+    # Also trust the certificates Ubuntu trusts (e.g. ones added by your company
+    # or antivirus), not only the list that ships with requests.
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 FILESTACK_URL = "https://www.filestackapi.com/api/store/S3"
 TMPFILES_URL = "https://tmpfiles.org/api/v1/upload"
+
+
+class UploadError(RuntimeError):
+    """An upload problem explained in plain words."""
+
+
+def _post(url, service, **kwargs):
+    try:
+        return requests.post(url, **kwargs)
+    except requests.exceptions.SSLError:
+        raise UploadError(
+            f"Couldn't make a secure connection to {service}. Something on your computer or "
+            "network (antivirus HTTPS scanning, a firewall, VPN, proxy or network filter) is "
+            "intercepting it. Try another network, or use Filestack (see the README).") from None
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+        raise UploadError(f"Couldn't reach {service}. Check your internet connection and try again.") from None
 
 
 class FileSharer:
@@ -33,22 +57,22 @@ class FileSharer:
 
     def _share_with_filestack(self):
         content_type = mimetypes.guess_type(self.filepath.name)[0] or "application/octet-stream"
-        response = requests.post(
-            FILESTACK_URL,
+        response = _post(
+            FILESTACK_URL, "Filestack",
             params={"key": self.api, "filename": self.filepath.name},
             data=self.filepath.read_bytes(),
             headers={"Content-Type": content_type},
             timeout=self.timeout,
         )
         if response.status_code in (401, 403):
-            raise RuntimeError("Filestack refused the upload. Check your API key.")
+            raise UploadError("Filestack refused the upload. Check your API key.")
         response.raise_for_status()
         return response.json()["url"]
 
     def _share_with_tmpfiles(self):
         with self.filepath.open("rb") as file:
-            response = requests.post(TMPFILES_URL, files={"file": (self.filepath.name, file)},
-                                     timeout=self.timeout)
+            response = _post(TMPFILES_URL, "tmpfiles.org",
+                             files={"file": (self.filepath.name, file)}, timeout=self.timeout)
         response.raise_for_status()
         page_url = response.json()["data"]["url"]
         return direct_tmpfiles_link(page_url)

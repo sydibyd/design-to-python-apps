@@ -15,7 +15,7 @@ from tkinter import ttk
 
 from PIL import Image, ImageTk
 
-from filesharer import FileSharer
+from filesharer import FileSharer, UploadError
 from webcam import Webcam
 
 PREVIEW_SIZE = (640, 480)
@@ -154,7 +154,9 @@ class App(tk.Tk):
             note = "" if self.api_key else " (tmpfiles.org deletes it after 60 minutes)"
             self.image_status.configure(text="Link created" + note)
         else:
-            self.image_status.configure(text=f"Upload failed: {value}. Check your internet connection and try again.")
+            if not isinstance(value, UploadError):
+                value = f"Something went wrong ({value}). Try again."
+            self.image_status.configure(text=f"Upload failed. {value}")
 
     def copy_link(self):
         self.clipboard_clear()

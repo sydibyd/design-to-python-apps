@@ -83,7 +83,33 @@ python main.py
 
 Press **Start**, then **Capture**, then **Create Link**.
 
-If the app says it couldn't open the camera, check that the webcam is plugged in and that no other app (a browser tab, a video call) is using it.
+## Troubleshooting
+
+**"Couldn't make a secure connection"** (or `CERTIFICATE_VERIFY_FAILED ... self-signed certificate`)
+
+Something between your computer and the upload site is intercepting the secure connection, so the app refuses to send the photo. To see who is intercepting it, run:
+
+```bash
+curl -sv https://tmpfiles.org -o /dev/null 2>&1 | grep -iE "issuer|SSL certificate"
+```
+
+- An issuer named after an antivirus product (Kaspersky, ESET, Avast, ...): turn off its HTTPS/SSL scanning, or add its certificate to Ubuntu with the two commands below.
+- An issuer named after your company or school: ask IT for their certificate, then add it to Ubuntu with the two commands below.
+- Anything else, or `curl` fails too: your network is blocking or filtering the site. Try another network, or use Filestack instead.
+
+Adding a certificate (`their-certificate.crt`) to Ubuntu:
+
+```bash
+sudo cp their-certificate.crt /usr/local/share/ca-certificates/
+```
+
+```bash
+sudo update-ca-certificates
+```
+
+The app trusts the certificates Ubuntu trusts (through the `truststore` package), so it works after that.
+
+**"Couldn't open camera 0"**: check that the webcam is plugged in and that no other app (a browser tab, a video call) is using it.
 
 **Tests:**
 

@@ -108,6 +108,24 @@ def test_filestack_bad_key(monkeypatch, photo):
         FileSharer(photo, api="WRONG").share()
 
 
+def test_ssl_interception_is_explained(monkeypatch, photo):
+    def fake_post(url, **kwargs):
+        raise filesharer.requests.exceptions.SSLError("self-signed certificate")
+
+    monkeypatch.setattr(filesharer.requests, "post", fake_post)
+    with pytest.raises(filesharer.UploadError, match="intercepting"):
+        FileSharer(photo).share()
+
+
+def test_no_connection_is_explained(monkeypatch, photo):
+    def fake_post(url, **kwargs):
+        raise filesharer.requests.exceptions.ConnectionError("down")
+
+    monkeypatch.setattr(filesharer.requests, "post", fake_post)
+    with pytest.raises(filesharer.UploadError, match="Couldn't reach tmpfiles.org"):
+        FileSharer(photo).share()
+
+
 def test_share_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         FileSharer(tmp_path / "nope.png").share()
